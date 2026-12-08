@@ -1,0 +1,6 @@
+name=ProceduralQuests
+id=ProceduralQuests
+description=Procedural mystery quest engine - places generated clue items in the world
+poster=poster.png
+modversion=0.1.0
+pzversion=42.0
