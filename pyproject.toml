@@ -7,7 +7,7 @@ name = "quest-engine"
 version = "0.1.0"
 description = "Seeded procedural quest engine with Project Zomboid integration"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = {text = "MPL-2.0"}
 
 dependencies = []
 
