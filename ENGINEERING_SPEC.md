@@ -131,6 +131,7 @@ quest-engine/
 │   └── tests/
 │       ├── __init__.py          # exists (empty)
 │       ├── test_models.py       # ✅ DONE — 20 tests, all passing
+│       ├── test_seal_format.py  # ✅ DONE — fixed sealing example (fixtures/seal_example.json)
 │       ├── test_generator.py    # TO BUILD
 │       ├── test_story_modules.py# TO BUILD
 │       ├── test_ai_text.py      # TO BUILD
@@ -139,15 +140,16 @@ quest-engine/
 │   └── rosewood.py              # TO BUILD — Rosewood starter world (section 5.4)
 ├── campaigns/                   # output directory for generated campaign JSON
 ├── cli.py                       # TO BUILD — command-line interface
-└── pz-mod/                          # target layout; Phase 0 moves the existing files
+├── pz-test-mod/                     # Phase 0 in-game test, see its README.md; written, not yet run in game
+└── pz-mod/
     ├── common/                      # Build 42 shared folder, may be empty (.gitkeep)
     └── 42/
-        ├── mod.info                 # ✅ DONE (currently at pz-mod/mod.info)
+        ├── mod.info                 # ✅ DONE
         └── media/
             └── lua/
                 ├── shared/
-                │   ├── PQ_Constants.lua     # ✅ DONE (currently under pz-mod/media/)
-                │   ├── PQ_Seal.lua          # TO BUILD — decode sealed data
+                │   ├── PQ_Constants.lua     # ✅ DONE
+                │   ├── PQ_Seal.lua          # WRITTEN, not yet tested in game — decode sealed data
                 │   └── lib/json.lua         # TO BUILD — bundled JSON parser
                 ├── server/
                 │   ├── PQ_CampaignLoader.lua    # TO BUILD
@@ -1151,7 +1153,7 @@ Build 42 only recognizes mods with a version folder. The mod folder contains `42
 - `getCell() → IsoCell` — the currently loaded cell
 - `getWorld() → IsoWorld` — world-level access
 - `getPlayer() → IsoPlayer` — the local player
-- `instanceItem(module, type) → InventoryItem` — create an item instance
+- `instanceItem(fullType) → InventoryItem` — create an item instance, e.g. `"Base.Notebook"`
 
 **Item spawning** (works at any time during play, if the square is loaded):
 ```lua
@@ -1234,6 +1236,7 @@ Already implemented. Constants shared between client and server:
 - Item limits: `MAX_PAGES = 20`, `MAX_CHARS_PER_PAGE = 16384`
 - `PAGE_DELIMITER = "PAGE"` — matches PZ's native `<PAGE>` break
 - `UNIQUE_KEY_PREFIX = "PQ_Clue_"` — prefix for clue item unique keys
+- `ARRIVAL_DISTANCE = 40` — how far away players must be for a delivery (section 8.4)
 
 ### 8.3 `PQ_CampaignLoader.lua` (Server)
 

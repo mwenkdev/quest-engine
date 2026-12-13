@@ -1,0 +1,5 @@
+name=ProceduralQuests Phase 0 Test
+id=ProceduralQuestsTest
+description=Feasibility test for ProceduralQuests. Single player, throwaway saves only. Enable together with ProceduralQuests.
+modversion=0.1.0
+versionMin=42.0

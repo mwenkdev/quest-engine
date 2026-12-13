@@ -27,3 +27,7 @@ PQ.UNIQUE_KEY_PREFIX = "PQ_Clue_"
 PQ.PAGE_DELIMITER = "PAGE"  -- matches PZ's native page break
 PQ.MAX_PAGES = 20
 PQ.MAX_CHARS_PER_PAGE = 16384
+
+-- Delivered clues only appear when no player is within this many tiles.
+-- Must be shorter than the distance at which squares load. Tune in game.
+PQ.ARRIVAL_DISTANCE = 40

@@ -56,6 +56,7 @@ engine/
   exporters/       Campaign JSON export (planned)
   tests/           pytest suite
 pz-mod/            Project Zomboid Build 42 mod (id: ProceduralQuests)
+pz-test-mod/       Phase 0 in-game feasibility test (see its README)
 ENGINEERING_SPEC.md
 ```
 
@@ -90,7 +91,8 @@ python cli.py decrypt  --campaign-dir campaigns/
 The `pz-mod/` folder is a Build 42 mod (`ProceduralQuests`). It will load a
 generated `campaign.json`, place clue items at world coordinates, track what
 the player has found, save progress through ModData, and show a quest log and
-map markers. Only the shared constants file exists so far.
+map markers. Only the shared constants and
+the sealed-data decoder exist so far.
 
 ## Contributing
 
