@@ -117,25 +117,30 @@ end
 
 function Test.placeNotebooks()
     local px, py, pz = playerTile()
+    local here = getSquare(px, py, pz)
+    local building = here and here:getBuilding()
+    if not building then
+        Test.report("Go inside a building first")
+        return
+    end
     local found = {}
     for x = px - Test.SEARCH_RADIUS, px + Test.SEARCH_RADIUS do
         for y = py - Test.SEARCH_RADIUS, py + Test.SEARCH_RADIUS do
             local square = getSquare(x, y, pz)
-            if square and square:getRoom() then
+            if square and square:getBuilding() == building then
                 local objects = square:getObjects()
                 for i = 0, objects:size() - 1 do
                     local object = objects:get(i)
                     for c = 0, object:getContainerCount() - 1 do
                         local container = object:getContainerByIndex(c)
-                        -- An explored container already has its loot, so it
-                        -- can't show whether loot is still generated.
-                        if not container:isExplored() then
-                            found[#found + 1] = {
-                                container = container, x = x, y = y, z = pz,
-                                objectIndex = i, containerIndex = c,
-                                distance = distanceTo(x, y),
-                            }
-                        end
+                        -- Most containers are already "explored" with their
+                        -- loot in place before the player opens them, so
+                        -- include both kinds. The log says which is which.
+                        found[#found + 1] = {
+                            container = container, x = x, y = y, z = pz,
+                            objectIndex = i, containerIndex = c,
+                            distance = distanceTo(x, y),
+                        }
                     end
                 end
             end
@@ -161,7 +166,7 @@ function Test.placeNotebooks()
         end
     end
     state().containers = placed
-    Test.report("Placed " .. #placed .. " notebooks in unopened containers nearby")
+    Test.report("Placed " .. #placed .. " notebooks in containers in this building")
 end
 
 local function containerAt(entry)
@@ -276,6 +281,8 @@ end
 -- ------------------------------------------- step 5: read and unseal a file
 
 function Test.unsealExample()
+    local negative = -133
+    Test.log("-133 % 256 = " .. tostring(negative % 256) .. " (standard Lua gives 123)")
     local reader = getFileReader(Test.SEAL_FILE, false)
     if not reader then
         Test.report("FAIL: could not open Zomboid/Lua/" .. Test.SEAL_FILE)
@@ -374,8 +381,13 @@ Events.EveryOneMinute.Add(function()
     end
 end)
 
-Events.OnGameStart.Add(function()
+-- Squares around the player load before OnGameStart, so pick up the target
+-- as soon as saved data is available.
+Events.OnInitGlobalModData.Add(function()
     Test.delivery = state().delivery
+end)
+
+Events.OnGameStart.Add(function()
     Test.log("=== game started, version " .. tostring(getCore():getVersionNumber())
         .. ", ProceduralQuests loaded: " .. tostring(PQ.MOD_ID ~= nil and PQ.Seal ~= nil))
 end)

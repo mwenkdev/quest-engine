@@ -1175,7 +1175,7 @@ A newly spawned zombie has no usable inventory yet (seen by PZ-StoryEngine), so 
 
 **File reading**: `getFileReader(filename, createIfNull)` reads relative to `~/Zomboid/Lua/`. Only `ini`, `cfg`, `txt`, `log` and `json` files are allowed, and `..` is rejected.
 
-**Kahlua limits**: the standard function `next` does not exist, and there are no bit operations. Strings are Java strings, not bytes.
+**Kahlua limits**: the standard function `next` does not exist, and there are no bit operations. Strings are Java strings, not bytes. `%` on a negative number appears to give a negative result, unlike standard Lua, so keep the left side positive.
 
 **ModData** (persistent key-value storage on IsoObject):
 ```lua
@@ -1772,7 +1772,7 @@ Each blob is sealed on its own, so the mod can decode only what it needs. Every 
 4. **Scramble**: for each plaintext byte `p`, set `h = (h * 16807) % 2147483647`, then output `(p + h % 256) % 256`.
 5. **Encode**: two lowercase hex digits per output byte.
 
-To unseal, repeat steps 2 and 3 and use `(c - h % 256) % 256`. `campaign_id` must be ASCII.
+To unseal, repeat steps 2 and 3 and use `(c + 256 - h % 256) % 256`. The `+ 256` matters in Lua: Kahlua's `%` appears to keep the sign of a negative number. `campaign_id` must be ASCII.
 
 ```python
 class SpoilerProtection:
@@ -1956,6 +1956,18 @@ Phase 0 answers the first group. Until then, mark uses with `-- TODO(verify-api)
 - **Non-ASCII text**: whether `\u` escapes decode to the right characters in game. Kahlua strings are Java strings, so a parser that builds UTF-8 bytes will show wrong characters.
 - **Map marker API**: the world map symbols API is used by a published mod, but not yet tried here.
 - **Container identification**: Mapping abstract `container_id` values to specific furniture containers on a tile needs a table from our `ContainerType` values to PZ's container type names. v1 searches the building for a matching type (section 8.4).
+
+#### Phase 0 results so far (Build 42.22, single player)
+
+| Step | Result |
+|---|---|
+| 1. Mod layout | Works: both mods load |
+| 2. Readable notebook | `addPage` starts at 1, and both pages are stored correctly. The user reports the notebooks read fine in game. Still to confirm: which method stops editing (`setLockedBy` or `setCanBeWrite(false)`) |
+| 3. Normal loot | Works in the one container checked: a freezer holding the notebook went from 0 to 2 other items when opened. Only freezers were still unexplored near the player; other containers are probably filled earlier. To be retested with those |
+| 4. Delivered note | Placed once, from 47 tiles away. Still to confirm: it survives saving and loading, and the area unloading |
+| 5. Read and unseal | Reading the file works. Unsealing failed because of how `%` treats negative numbers; fixed, to be retested |
+| 6. Scene | Body created and map symbol added. Zombie not tried yet |
+| Non-ASCII text | `string.char` accepts codes above 255, and the text is stored correctly |
 
 ### 13.3 Open Design Decisions
 - **Multiplayer support**: The architecture supports it (client/server split, ModData sync, sendCommand), but testing and edge cases (what happens when two players find the same clue simultaneously?) are deferred.

@@ -35,7 +35,8 @@ function PQ.Seal.unseal(blob, campaignId, path)
         local c = tonumber(string.sub(blob, i, i + 1), 16)
         if not c then return nil end
         h = (h * MULTIPLIER) % MODULUS
-        out[#out + 1] = string.char((c - h % 256) % 256)
+        -- Add 256 first: Kahlua's % appears to keep the sign of a negative number.
+        out[#out + 1] = string.char((c + 256 - h % 256) % 256)
     end
     return table.concat(out)
 end

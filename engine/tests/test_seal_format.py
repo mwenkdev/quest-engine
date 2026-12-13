@@ -11,6 +11,7 @@ must reproduce the same blob.
 """
 
 import json
+import math
 from pathlib import Path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "seal_example.json"
@@ -63,6 +64,15 @@ def test_fixture_unseals_to_example_data():
         == EXAMPLE_DATA
     )
     assert json.loads(bytes.fromhex(example["plaintext_hex"])) == EXAMPLE_DATA
+
+
+def test_unseal_formula_works_when_modulo_keeps_the_sign():
+    """Kahlua's % appears to truncate, like math.fmod, so never go negative."""
+    example = json.loads(FIXTURE.read_text())
+    raw = bytes.fromhex(example["blob"])
+    shifts = _keystream(f"{example['campaign_id']}:{example['path']}", len(raw))
+    plain = [int(math.fmod(c + 256 - s, 256)) for c, s in zip(raw, shifts)]
+    assert bytes(plain).hex() == example["plaintext_hex"]
 
 
 def test_fixture_does_not_contain_readable_text():

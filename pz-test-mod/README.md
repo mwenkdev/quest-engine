@@ -26,7 +26,7 @@ this easier.
 1. **Mod list.** Check that both mods appear, enable both, and start a new game
    inside a furnished house. Don't open any containers yet.
 2. **Notebooks.** Choose *2. Place notebooks in containers*. It uses up to five
-   unopened containers nearby.
+   containers in the building you are in, on your floor.
 3. **Loot.** Open those containers (the results file lists where they are) but
    leave everything in them. Choose *3. Check containers*. Then take and read a
    "(locked)" and a "(no write)" notebook. For each, note:
