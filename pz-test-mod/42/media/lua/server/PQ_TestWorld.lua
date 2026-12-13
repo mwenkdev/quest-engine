@@ -15,6 +15,7 @@ local Test = PQ.Test
 
 Test.STATE_KEY = "PQ_TestState"      -- global ModData
 Test.ITEM_KEY = "PQ_Test_id"         -- ModData on the items we place
+Test.PAGES_KEY = "PQ_Test_pages"     -- ModData: our own copy of the text
 Test.RESULTS_FILE = "PQTest/results.txt"
 Test.SEAL_FILE = "PQTest/seal_example.json"
 Test.ITEM_TYPE = "Base.Notebook"
@@ -73,10 +74,23 @@ local function decodeEscapes(text)
     end))
 end
 
-local function writePages(item, title, pages)
+local function samplePages()
+    return {
+        "PAGE ONE. This should be the first page.\nThis should be on a second line.",
+        "PAGE TWO. This should be the second and last page.\n"
+            .. decodeEscapes("Accents: caf\\u00e9. Quotes: \\u201cit\\u2019s\\u201d. Dash: \\u2014."),
+    }
+end
+
+-- The text is stored twice: as the game's own pages, which its window has
+-- shown as blank, and in ModData for our window (client/PQ_TestReader.lua).
+local function writePages(item, title, pages, keepPageCount)
     item:setName(title)
     item:setCustomName(true)
-    item:setPageToWrite(#pages)      -- TODO(verify-api): probably the page count
+    item:getModData()[Test.PAGES_KEY] = pages
+    if not keepPageCount then
+        item:setPageToWrite(#pages)  -- TODO(verify-api): probably the page count
+    end
     for i = 1, #pages do
         item:addPage(i, pages[i])    -- TODO(verify-api): first index 0 or 1
     end
@@ -94,11 +108,7 @@ local function addNotebook(container, number)
     -- and still lets the text be read. TODO(verify-api)
     local locked = number % 2 == 1
     local title = "PQ Test " .. number .. (locked and " (locked)" or " (no write)")
-    writePages(item, title, {
-        "PAGE ONE. This should be the first page.\nThis should be on a second line.",
-        "PAGE TWO. This should be the second and last page.\n"
-            .. decodeEscapes("Accents: caf\\u00e9. Quotes: \\u201cit\\u2019s\\u201d. Dash: \\u2014."),
-    })
+    writePages(item, title, samplePages())
     if locked then
         item:setLockedBy(PQ.MOD_ID)
     else
@@ -210,6 +220,51 @@ function Test.checkContainers()
     end
     Test.report("Of " .. #entries .. " containers: " .. withNotebook
         .. " have a notebook, " .. withLoot .. " have other loot")
+end
+
+-- ------------------------------------ step 7: why is the game's window blank?
+
+local function logNotebook(item)
+    local pages = item:getModData()[Test.PAGES_KEY]
+    Test.log(item:getName() .. ": canBeWrite " .. tostring(item:canBeWrite())
+        .. ", lockedBy " .. tostring(item:getLockedBy())
+        .. ", pageToWrite " .. tostring(item:getPageToWrite())
+        .. ", numberOfPages " .. tostring(item:getNumberOfPages())
+        .. ", page 1 " .. (item:seePage(1) and "stored" or "MISSING")
+        .. ", page 2 " .. (item:seePage(2) and "stored" or "MISSING")
+        .. ", ModData pages " .. (pages and #pages or "MISSING"))
+end
+
+-- Each notebook changes one more thing than the one before it, so the first
+-- blank one shows which call is to blame.
+function Test.giveNotebooks()
+    local inventory = getPlayer():getInventory()
+    local titles = { "PQ Test A (pages only)", "PQ Test B (page count)", "PQ Test C (count and lock)" }
+    for i = 1, #titles do
+        local item = inventory:AddItem(Test.ITEM_TYPE)
+        writePages(item, titles[i], samplePages(), i == 1)
+        if i == 3 then item:setLockedBy(PQ.MOD_ID) end
+        item:getModData()[Test.ITEM_KEY] = "variant" .. i
+        sendAddItemToContainer(inventory, item)
+        logNotebook(item)
+    end
+    local pen = inventory:AddItem("Base.Pen")
+    if pen then sendAddItemToContainer(inventory, pen) end
+    Test.report("You now have notebooks A, B and C, and a pen")
+end
+
+-- Run after reading them and after loading, to see if the text is still there.
+function Test.logNotebooks()
+    local items = getPlayer():getInventory():getItems()
+    local count = 0
+    for i = 0, items:size() - 1 do
+        local item = items:get(i)
+        if item:getModData()[Test.ITEM_KEY] then
+            count = count + 1
+            logNotebook(item)
+        end
+    end
+    Test.report("Logged " .. count .. " test notebooks from your main inventory")
 end
 
 -- ---------------------------------------- step 4: note delivered while away
@@ -390,4 +445,7 @@ end)
 Events.OnGameStart.Add(function()
     Test.log("=== game started, version " .. tostring(getCore():getVersionNumber())
         .. ", ProceduralQuests loaded: " .. tostring(PQ.MOD_ID ~= nil and PQ.Seal ~= nil))
+    if PQ.Seal and not isClient() then
+        Test.run("5. Read and unseal the example (automatic)", Test.unsealExample)
+    end
 end)

@@ -38,8 +38,10 @@ local STEPS = {
     { "4b. Check delivered note", "checkDelivery" },
     { "5. Read and unseal the example", "unsealExample" },
     { "6a. Spawn a body", "spawnBody" },
-    { "6b. Spawn a zombie", "spawnZombie" },
+    { "6b. Spawn a ZOMBIE (farmer)", "spawnZombie" },
     { "6c. Add a map symbol here", "addMapSymbol" },
+    { "7a. Give me notebooks A, B and C", "giveNotebooks" },
+    { "7b. Log the notebooks I carry", "logNotebooks" },
 }
 
 Events.OnFillWorldObjectContextMenu.Add(function(playerNum, context, worldobjects, test)

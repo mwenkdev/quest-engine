@@ -1962,12 +1962,12 @@ Phase 0 answers the first group. Until then, mark uses with `-- TODO(verify-api)
 | Step | Result |
 |---|---|
 | 1. Mod layout | Works: both mods load |
-| 2. Readable notebook | `addPage` starts at 1, and both pages are stored correctly. The user reports the notebooks read fine in game. Still to confirm: which method stops editing (`setLockedBy` or `setCanBeWrite(false)`) |
-| 3. Normal loot | Works in the one container checked: a freezer holding the notebook went from 0 to 2 other items when opened. Only freezers were still unexplored near the player; other containers are probably filled earlier. To be retested with those |
-| 4. Delivered note | Placed once, from 47 tiles away. Still to confirm: it survives saving and loading, and the area unloading |
+| 2. Readable notebook | **Text not shown.** `addPage` starts at 1 and `seePage` returns both pages right after placing, but the game's window opens blank with `setLockedBy`. With `setCanBeWrite(false)` the item acts like a novel, with no text. Neither kind could be edited. The cause and the fallback (our own window, text in ModData) are being tested |
+| 3. Normal loot | Works. In all five containers checked the notebook sat next to the normal loot, and a sixth, unexplored freezer got its loot when opened. Most containers already have their loot and report `isExplored() = true` before the player opens them, so `isExplored()` does not mean a player has searched there |
+| 4. Delivered note | Works. Placed once, from 52 tiles away, and still exactly one after saving and loading. `LoadGridsquare` fires for the square on load. The square never unloaded during the walk, so `ARRIVAL_DISTANCE = 40` is short enough |
 | 5. Read and unseal | Reading the file works. Unsealing failed because of how `%` treats negative numbers; fixed, to be retested |
 | 6. Scene | Body created and map symbol added. Zombie not tried yet |
-| Non-ASCII text | `string.char` accepts codes above 255, and the text is stored correctly |
+| Non-ASCII text | `string.char` accepts codes above 255, and `seePage` returns the right characters. Display in a reading window not yet seen |
 
 ### 13.3 Open Design Decisions
 - **Multiplayer support**: The architecture supports it (client/server split, ModData sync, sendCommand), but testing and edge cases (what happens when two players find the same clue simultaneously?) are deferred.

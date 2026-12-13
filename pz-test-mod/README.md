@@ -44,6 +44,14 @@ this easier.
    farmer clothes appear. Open and close the map once, choose *6c*, and look for a
    red exclamation mark on the map.
 
+7. **Reading.** The game's own window has shown our notebooks as blank. Choose
+   *7a. Give me notebooks A, B and C*. For each one, use the game's normal read or
+   write option and note whether the text shows and can be changed. Then
+   right-click it and choose *PQ: Read*, which opens our own window. Finish with
+   *7b*, then save, load, and try *PQ: Read* and *7b* once more.
+
+Step 5 also runs by itself each time a game starts.
+
 ## Report back
 
 - `~/Zomboid/Lua/PQTest/results.txt`
