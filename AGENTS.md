@@ -11,7 +11,7 @@ Instructions for AI coding agents working in this repository.
   pick one.
 - **Follow the phases in spec section 14, in order.** Each phase must be
   finished and tested, and must meet its exit criteria, before the next one
-  starts. Today the repo is at the start of Phase 1: only `engine/models/` and
+  starts. Today the repo is at the start of Phase 0: only `engine/models/` and
   `pz-mod/.../PQ_Constants.lua` exist.
 - Check section 13 (known issues and open questions) before working near any
   of the items it lists.
@@ -42,8 +42,9 @@ python3 -m pytest --cov=engine
    facts the engine has already fixed into prose. It never chooses structure,
    placement or the solution. Rendered text must pass `FactValidator` and be
    cached. Tests must never make real API calls; mock the client.
-4. **Spoiler protection.** Keep solution data out of `campaign.json` and out of
-   anything printed to the player, including CLI output such as `info`.
+4. **Spoiler protection.** Keep readable solution data out of `campaign.json` and
+   out of anything printed to the player, including CLI output such as `info`.
+   What the mod needs to run the story is sealed (spec section 10).
    Never commit generated campaigns, keys or `.enc` files (they're already
    in `.gitignore`).
 5. **No runtime dependencies** for the core engine. The only optional extra is

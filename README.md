@@ -25,7 +25,7 @@ Quest Graph Generator   (Python, deterministic: picks locations, places clues, b
 AI Text Pipeline        (Python, offline batch: writes clue prose, checks facts, caches results)
         │
         ▼
-Campaign Exporter       (Python: builds campaign.json and encrypts the solution data)
+Campaign Exporter       (Python: builds campaign.json and scrambles the spoiler data)
         │
         ▼
 PZ Lua Adapter          (in game: places items, tracks discovery, shows objectives and map markers)
@@ -42,7 +42,8 @@ Design principles:
   the engine has already fixed. It never picks quest structure, clue placement
   or the solution.
 - **Spoiler protection.** The player is often also the developer, so the
-  solution data is kept separate and can be encrypted.
+  solution data is kept separate, and story data is scrambled so you can't
+  spoil it by opening a file.
 
 ## Repository layout
 
@@ -78,10 +79,10 @@ Once built, campaigns will be generated with commands like these (see section
 11 of the spec):
 
 ```bash
-python cli.py generate --seed 42 --world worlds.kentucky_starter --story missing_family [--no-ai] [--output DIR]
+python cli.py generate --seed 42 --world worlds.rosewood --story missing_family [--no-ai] [--output DIR]
 python cli.py validate --campaign campaigns/campaign.json
 python cli.py info     --campaign campaigns/campaign.json
-python cli.py decrypt  --campaign-dir campaigns/ --key campaign_key.txt
+python cli.py decrypt  --campaign-dir campaigns/
 ```
 
 ## Project Zomboid mod
